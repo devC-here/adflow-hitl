@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AdFlow HITL — Zero-API-cost, client-side AI Creative Automation studio with Human-in-the-Loop pause, edit, override, compliance sliders, rollback audit log, and performance iteration loop." />
+  <meta property="og:title" content="AdFlow HITL — Creative Automation Studio" />
+  <meta property="og:description" content="Interactive 5-stage creative pipeline: Research, Angles & Hooks, Creative Pack, HITL Approval Gate with Immutable Rollback, and Performance Iteration Loop." />
+  <meta property="og:type" content="website" />
+  <title>AdFlow HITL — Creative Automation Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f131b'/%3E%3Cpath d='M7 22L13 10l6 9 6-9' fill='none' stroke='%236366f1' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='13' cy='10' r='2.5' fill='%2322d3ee'/%3E%3Ccircle cx='25' cy='10' r='2.5' fill='%2310b981'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <path d="M4 20L10 8l6 10 8-12" stroke="url(#af-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="10" cy="8" r="2.4" fill="#22d3ee" />
+            <circle cx="16" cy="18" r="2.4" fill="#c084fc" />
+            <circle cx="24" cy="6" r="2.4" fill="#10b981" />
+            <defs>
+              <linearGradient id="af-grad" x1="4" y1="20" x2="24" y2="6" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#6366f1" />
+                <stop offset="0.55" stop-color="#22d3ee" />
+                <stop offset="1" stop-color="#10b981" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">AdFlow <span class="brand-accent">HITL</span></span>
+          <span class="brand-sub">Creative Automation Studio</span>
+        </div>
+      </div>
+
+      <div class="topbar-status">
+        <span class="pill pill-mono" id="cycleBadge" title="Current iteration cycle">v1</span>
+        <span class="state-badge state-draft" id="pipelineStateBadge" title="Current pipeline gate state">
+          <span class="state-dot" aria-hidden="true"></span>
+          <span id="pipelineStateText">DRAFT</span>
+        </span>
+        <span class="pill pill-offline" title="Runs 100% locally in your browser with zero paid API keys">
+          <span class="offline-dot" aria-hidden="true"></span>
+          Local &middot; $0 API
+        </span>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnTopSnapshot" title="Capture an immutable checkpoint snapshot now">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          Snapshot
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnTopExport" title="Download full JSON runbook">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l4-4m-4 4l-4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          Export
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm btn-danger-ghost" id="btnTopReset" title="Reset workspace back to default preset">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <nav class="dag-bar" aria-label="Pipeline stages">
+      <div class="dag-inner" id="dagNav"></div>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <!-- STAGE 1: PRODUCT RESEARCH -->
+    <section class="stage-panel" id="stage-1" data-stage="1" aria-label="Stage 1: Product Research">
+      <div class="stage-header">
+        <div>
+          <p class="eyebrow">Stage 01 &middot; Grounding &amp; Discovery</p>
+          <h1>Product Research</h1>
+          <p class="stage-lead">Define the brief, swap industry presets, and edit audience pain points and competitor claims inline to seed deterministic hooks downstream.</p>
+        </div>
+        <div class="stage-header-actions">
+          <button type="button" class="btn btn-secondary" id="btnResetPreset">Reset Preset</button>
+          <button type="button" class="btn btn-primary" id="btnSynthesize">
+            Synthesize &amp; Refresh Hooks
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="preset-strip" id="presetSwitcher" role="group" aria-label="Product preset switcher"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Product Brief</h2>
+              <p class="card-sub">Every edit feeds Stage 2 hook generation, Stage 3 scripts, and compliance rules.</p>
+            </div>
+            <span class="pill pill-subtle" id="briefScorePill">Completeness: 100%</span>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="briefProduct">Product Name</label>
+              <input id="briefProduct" type="text" placeholder="e.g. LumiBarrier Ceramide Serum" />
+            </div>
+            <div class="field">
+              <label for="briefCategory">Category / Vertical</label>
+              <input id="briefCategory" type="text" placeholder="e.g. DTC Skincare" />
+            </div>
+            <div class="field field-span-2">
+              <label for="briefAudience">Target Audience</label>
+              <input id="briefAudience" type="text" placeholder="Who feels this pain sharpest?" />
+            </div>
+            <div class="field field-span-2">
+              <label for="briefPromise">Core Promise / Mechanism</label>
+              <textarea id="briefPromise" rows="2" placeholder="What specific mechanism makes the promise believable?"></textarea>
+            </div>
+            <div class="field">
+              <label for="briefChannel">Primary Channel</label>
+              <select id="briefChannel">
+                <option value="TikTok / Reels">TikTok / Reels</option>
+                <option value="Meta Feed &amp; Stories">Meta Feed &amp; Stories</option>
+                <option value="YouTube Shorts">YouTube Shorts</option>
+                <option value="LinkedIn Paid Social">LinkedIn Paid Social</option>
+                <option value="X / Twitter Video">X / Twitter Video</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="briefCtaGoal">Primary CTA Goal</label>
+              <input id="briefCtaGoal" type="text" placeholder="e.g. Start 14-day free trial" />
+            </div>
+            <div class="field field-span-2">
+              <label for="briefTaboos">Brand Taboos / Compliance Guardrails <span class="label-hint">(comma-separated phrases flagged in Stage 3)</span></label>
+              <input id="briefTaboos" type="text" placeholder="e.g. miracle cure, guaranteed returns, overnight fix" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-accent-outline">
+          <div class="card-head">
+            <div>
+              <h2>Live Research Synthesis</h2>
+              <p class="card-sub">Deterministic brief signals extracted locally — zero LLM calls.</p>
+            </div>
+            <span class="pill pill-mono" id="researchSeedPill">Seed #1</span>
+          </div>
+          <div class="signal-stats" id="researchStats"></div>
+          <div class="insight-box" id="researchInsightBox"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Audience Pain-Points Matrix</h2>
+            <p class="card-sub">Edit any cell inline. High-severity pains receive higher weight during angle generation.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnAddPain">+ Add Pain Point</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 28%">Pain Point</th>
+                <th style="width: 22%">Trigger Moment</th>
+                <th style="width: 12%">Severity</th>
+                <th style="width: 31%">Voice-of-Customer Quote</th>
+                <th style="width: 7%" class="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="painPointsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Competitor Claims &amp; Counter-Angles</h2>
+            <p class="card-sub">Track category cliches and risky claims to position sharper, safer angles.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnAddCompetitor">+ Add Competitor</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 18%">Competitor</th>
+                <th style="width: 30%">Their Claim</th>
+                <th style="width: 31%">Gap / Counter-Angle</th>
+                <th style="width: 14%">Claim Risk</th>
+                <th style="width: 7%" class="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="competitorsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <span class="footer-note" id="stage1Note">Auto-saved locally &middot; ready for angle synthesis.</span>
+        <button type="button" class="btn btn-primary" data-go-stage="2">
+          Next: Angles &amp; Hooks
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 2: ANGLES & HOOKS -->
+    <section class="stage-panel hidden" id="stage-2" data-stage="2" aria-label="Stage 2: Angles and Hooks">
+      <div class="stage-header">
+        <div>
+          <p class="eyebrow">Stage 02 &middot; Creative Matrix</p>
+          <h1>Angles &amp; Hooks</h1>
+          <p class="stage-lead">Generate deterministic variations straight from your brief, score each opener, approve or reject individually, edit inline, or inject custom overrides.</p>
+        </div>
+        <div class="stage-header-actions">
+          <button type="button" class="btn btn-secondary" id="btnShuffleHooks">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+            Generate / Shuffle Angles
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnApproveTop3">Approve Top 3</button>
+          <button type="button" class="btn btn-primary" id="btnToggleCustomHook">+ Add Custom Hook</button>
+        </div>
+      </div>
+
+      <div class="kpi-strip" id="hookStatsStrip"></div>
+
+      <div class="card custom-hook-drawer hidden" id="customHookDrawer">
+        <div class="card-head">
+          <div>
+            <h2>Add Custom Hook Override</h2>
+            <p class="card-sub">Inject a human-authored angle directly into the pipeline (tagged <code>CUSTOM</code> / <code>OVERRIDDEN</code>).</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnCloseCustomHook">Cancel</button>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="customHookAngle">Angle Type</label>
+            <select id="customHookAngle">
+              <option value="Pattern Interrupt">Pattern Interrupt</option>
+              <option value="Enemy / Myth-Bust">Enemy / Myth-Bust</option>
+              <option value="Proof First">Proof First</option>
+              <option value="Pain Agitation">Pain Agitation</option>
+              <option value="Cost of Inaction">Cost of Inaction</option>
+              <option value="Founder POV">Founder POV</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="customHookEmotion">Primary Emotion / Lever</label>
+            <input id="customHookEmotion" type="text" placeholder="e.g. Relief + curiosity" value="Curiosity + skepticism" />
+          </div>
+          <div class="field field-span-2">
+            <label for="customHookText">Opening Hook (0–3s spoken / headline)</label>
+            <textarea id="customHookText" rows="2" placeholder="Write the exact scroll-stopping opening line..."></textarea>
+          </div>
+          <div class="field field-span-2">
+            <label for="customHookThesis">Angle Thesis / Proof Plan</label>
+            <input id="customHookThesis" type="text" placeholder="Why will this hook beat the control?" />
+          </div>
+        </div>
+        <div class="drawer-actions">
+          <button type="button" class="btn btn-primary" id="btnSaveCustomHook">Save &amp; Approve Custom Hook</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-pills" id="hookFilterPills" role="group" aria-label="Filter hooks"></div>
+        <div class="filter-meta" id="hookFilterMeta"></div>
+      </div>
+
+      <div class="hooks-grid" id="hooksGrid"></div>
+
+      <div class="stage-footer">
+        <button type="button" class="btn btn-secondary" data-go-stage="1">&larr; Back to Research</button>
+        <button type="button" class="btn btn-primary" data-go-stage="3">
+          Next: Creative Pack
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 3: CREATIVE PACK -->
+    <section class="stage-panel hidden" id="stage-3" data-stage="3" aria-label="Stage 3: Creative Pack">
+      <div class="stage-header">
+        <div>
+          <p class="eyebrow">Stage 03 &middot; Multi-Format Production</p>
+          <h1>Creative Pack</h1>
+          <p class="stage-lead">Shape UGC scripts, static ad layouts, and short-form storyboards with live voice, urgency, and compliance sliders plus real-time claim scanning.</p>
+        </div>
+        <div class="stage-header-actions">
+          <button type="button" class="btn btn-secondary" id="btnRegeneratePack">Regenerate from Sliders</button>
+          <button type="button" class="btn btn-secondary" id="btnCopyActiveTab">Copy Active Tab</button>
+        </div>
+      </div>
+
+      <div class="card hook-selector-bar">
+        <div class="hook-selector-left">
+          <label for="activeHookSelect">Focal Hook</label>
+          <select id="activeHookSelect"></select>
+        </div>
+        <div class="hook-selector-meta" id="activeHookMeta"></div>
+      </div>
+
+      <div class="creative-layout">
+        <div class="creative-main">
+          <div class="card">
+            <div class="tab-bar-row">
+              <div class="tabs" role="tablist" aria-label="Creative pack formats">
+                <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-creative-tab="ugc">UGC Video Script</button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-creative-tab="static">Static Ad Copy &amp; Layout</button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" data-creative-tab="storyboard">Short-Form Storyboard</button>
+              </div>
+              <div class="tab-badges">
+                <span class="pill pill-subtle hidden" id="manualEditBadge">MANUAL EDIT</span>
+                <span class="pill pill-mono" id="creativeMetricsPill">0 words</span>
+              </div>
+            </div>
+
+            <div class="creative-preview" id="creativeVisualPreview"></div>
+
+            <div class="editor-box">
+              <div class="editor-head">
+                <label for="creativeEditor" id="creativeEditorLabel">Live Editable Output</label>
+                <div class="editor-actions">
+                  <button type="button" class="btn btn-ghost btn-xs" id="btnSoftenEditor">Auto-Soften Risky Claims</button>
+                </div>
+              </div>
+              <textarea id="creativeEditor" rows="12" spellcheck="true"></textarea>
+              <div class="editor-foot" id="creativeEditorFoot"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="creative-side">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Tone &amp; Guardrail Sliders</h2>
+                <p class="card-sub">Adjust dynamically or unlock manual edits above.</p>
+              </div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="sliderVoice">Brand Voice</label>
+                <span class="slider-val" id="valVoice">52</span>
+              </div>
+              <input id="sliderVoice" type="range" min="0" max="100" value="52" />
+              <div class="slider-scale"><span>Clinical</span><span>Balanced</span><span>Punchy UGC</span></div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="sliderUrgency">Urgency</label>
+                <span class="slider-val" id="valUrgency">48</span>
+              </div>
+              <input id="sliderUrgency" type="range" min="0" max="100" value="48" />
+              <div class="slider-scale"><span>Educational</span><span>Direct</span><span>High Urgency</span></div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="sliderCompliance">Compliance Strictness</label>
+                <span class="slider-val" id="valCompliance">65</span>
+              </div>
+              <input id="sliderCompliance" type="range" min="0" max="100" value="65" />
+              <div class="slider-scale"><span>Aggressive</span><span>Platform-Safe</span><span>Strict Legal</span></div>
+            </div>
+
+            <div class="slider-summary" id="sliderSummaryBox"></div>
+          </div>
+
+          <div class="card" id="complianceCard">
+            <div class="card-head">
+              <div>
+                <h2>Real-Time Compliance Scan</h2>
+                <p class="card-sub">Checks risky claims, superlatives &amp; Stage 1 taboos.</p>
+              </div>
+              <span class="pill" id="complianceScorePill">Safe</span>
+            </div>
+            <div id="complianceFindings"></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="stage-footer">
+        <button type="button" class="btn btn-secondary" data-go-stage="2">&larr; Back to Hooks</button>
+        <button type="button" class="btn btn-primary" data-go-stage="4">
+          Next: HITL Approval Gate
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 4: HUMAN-IN-THE-LOOP GATE -->
+    <section class="stage-panel hidden" id="stage-4" data-stage="4" aria-label="Stage 4: Human-in-the-Loop Gate">
+      <div class="stage-header">
+        <div>
+          <p class="eyebrow">Stage 04 &middot; Governance &amp; Audit</p>
+          <h1>Human-in-the-Loop Gate</h1>
+          <p class="stage-lead">Pause automation, apply explicit manual overrides, approve to launch, or reject back to ideation. Every decision writes an immutable snapshot with one-click rollback.</p>
+        </div>
+        <div class="stage-header-actions">
+          <button type="button" class="btn btn-secondary" id="btnGateSnapshot">Capture Manual Checkpoint</button>
+        </div>
+      </div>
+
+      <div class="grid-gate">
+        <div class="card gate-card">
+          <div class="card-head">
+            <div>
+              <h2>Sign-Off Decision Panel</h2>
+              <p class="card-sub">Human authority overrides automated scoring and slider defaults.</p>
+            </div>
+            <span class="state-badge state-draft" id="gateStateBadge">
+              <span class="state-dot" aria-hidden="true"></span>
+              <span id="gateStateText">DRAFT</span>
+            </span>
+          </div>
+
+          <div class="gate-checklist" id="gateChecklist"></div>
+
+          <div class="field">
+            <label for="gateNote">Reviewer Note / Override Rationale</label>
+            <textarea id="gateNote" rows="3" placeholder="Document why you paused, overrode claims, approved launch, or rejected this creative pack..."></textarea>
+          </div>
+
+          <div class="gate-buttons">
+            <button type="button" class="btn btn-amber" id="btnGatePause">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+              Pause Pipeline
+            </button>
+            <button type="button" class="btn btn-purple" id="btnGateOverride">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4Z"/></svg>
+              Edit &amp; Override
+            </button>
+            <button type="button" class="btn btn-emerald" id="btnGateApprove">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+              Approve to Launch
+            </button>
+            <button type="button" class="btn btn-rose" id="btnGateReject">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              Reject &rarr; Return to Stage 2
+            </button>
+          </div>
+
+          <div class="override-drawer hidden" id="overrideDrawer">
+            <div class="override-head">
+              <h3>Inline Human Override</h3>
+              <button type="button" class="btn btn-ghost btn-xs" id="btnCancelOverride">Close</button>
+            </div>
+            <p class="card-sub">Directly patch the launch headline, focal hook, and CTA. Committing stamps state as <code>OVERRIDDEN</code> and snapshots the diff.</p>
+            <div class="form-grid">
+              <div class="field field-span-2">
+                <label for="overrideHook">Focal Hook Override</label>
+                <input id="overrideHook" type="text" />
+              </div>
+              <div class="field">
+                <label for="overrideCta">Final CTA Override</label>
+                <input id="overrideCta" type="text" />
+              </div>
+              <div class="field">
+                <label for="overrideComplianceAck">Risk Acknowledgment</label>
+                <select id="overrideComplianceAck">
+                  <option value="reviewed">Reviewed &amp; cleared by human</option>
+                  <option value="legal-waiver">Approved under legal waiver</option>
+                  <option value="test-only">Internal holdout test only</option>
+                </select>
+              </div>
+              <div class="field field-span-2">
+                <label for="overrideBody">Creative Override Patch (applies to active Stage 3 tab)</label>
+                <textarea id="overrideBody" rows="5"></textarea>
+              </div>
+            </div>
+            <div class="drawer-actions">
+              <button type="button" class="btn btn-purple" id="btnCommitOverride">Commit Override &amp; Snapshot</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Launch Packet Summary</h2>
+              <p class="card-sub">Exact state payload queued for release or override.</p>
+            </div>
+            <span class="pill pill-mono" id="packetCyclePill">v1</span>
+          </div>
+          <div id="gatePacketSummary"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Immutable Checkpoint Audit Log</h2>
+            <p class="card-sub">Append-only snapshots with automatic diff summaries. Rollback restores prior state while appending a new audit entry.</p>
+          </div>
+          <span class="pill pill-mono" id="auditCountPill">1 checkpoint</span>
+        </div>
+        <div class="audit-timeline" id="auditTimeline"></div>
+      </div>
+
+      <div class="stage-footer">
+        <button type="button" class="btn btn-secondary" data-go-stage="3">&larr; Back to Creative Pack</button>
+        <button type="button" class="btn btn-primary" data-go-stage="5">
+          Next: Performance Iteration Loop
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 5: PERFORMANCE ITERATION LOOP -->
+    <section class="stage-panel hidden" id="stage-5" data-stage="5" aria-label="Stage 5: Performance Iteration Loop">
+      <div class="stage-header">
+        <div>
+          <p class="eyebrow">Stage 05 &middot; Closed-Loop Optimization</p>
+          <h1>Performance Iteration Loop</h1>
+          <p class="stage-lead">Simulate live A/B campaign telemetry, diagnose the bottleneck, and feed winners and mutated hooks straight back into Stage 2 for the next cycle.</p>
+        </div>
+        <div class="stage-header-actions">
+          <button type="button" class="btn btn-secondary" id="btnCopySpec">Copy Spec Summary</button>
+          <button type="button" class="btn btn-secondary" id="btnExportJson">Export JSON Runbook</button>
+          <button type="button" class="btn btn-primary" id="btnRunIteration">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 00-9-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 009 9 9.75 9.75 0 006.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span id="runIterBtnLabel">Run Iteration Cycle (v1 &rarr; v2)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sim-scenarios">
+        <span class="sim-label">Quick Scenarios:</span>
+        <button type="button" class="btn btn-ghost btn-xs" data-sim-scenario="winner">Winning Variant</button>
+        <button type="button" class="btn btn-ghost btn-xs" data-sim-scenario="hook-drop">Hook Drop-Off</button>
+        <button type="button" class="btn btn-ghost btn-xs" data-sim-scenario="fatigue">Fatigued Winner</button>
+        <button type="button" class="btn btn-ghost btn-xs" data-sim-scenario="cpa-leak">High-CPA Leak</button>
+      </div>
+
+      <div class="kpi-strip" id="telemetryKpiStrip"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Simulated A/B Telemetry</h2>
+              <p class="card-sub">Drag sliders to model live channel readouts before running the next iteration.</p>
+            </div>
+            <span class="pill pill-mono" id="telemetryCyclePill">Cycle v1</span>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="simCtr">CTR (Click-Through Rate)</label>
+              <span class="slider-val" id="valCtr">2.1%</span>
+            </div>
+            <input id="simCtr" type="range" min="0.2" max="6.0" step="0.1" value="2.1" />
+            <div class="slider-scale"><span>0.2%</span><span>Benchmark 1.8%</span><span>6.0%</span></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="simCpa">CPA (Cost Per Acquisition)</label>
+              <span class="slider-val" id="valCpa">$44</span>
+            </div>
+            <input id="simCpa" type="range" min="8" max="220" step="1" value="44" />
+            <div class="slider-scale"><span>$8</span><span id="cpaTargetLabel">Target $38</span><span>$220</span></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="simHold">3s Hook Hold Rate</label>
+              <span class="slider-val" id="valHold">34%</span>
+            </div>
+            <input id="simHold" type="range" min="10" max="80" step="1" value="34" />
+            <div class="slider-scale"><span>10%</span><span>Benchmark 32%</span><span>80%</span></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="simFatigue">Creative Fatigue Index</label>
+              <span class="slider-val" id="valFatigue">42</span>
+            </div>
+            <input id="simFatigue" type="range" min="0" max="100" step="1" value="42" />
+            <div class="slider-scale"><span>0 Fresh</span><span>Alert 65</span><span>100 Burned</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Diagnostic Hypothesis &amp; Trend</h2>
+              <p class="card-sub">Bottleneck detector drives what Stage 2 mutates on the next cycle.</p>
+            </div>
+            <span class="pill" id="diagBadge">Balanced</span>
+          </div>
+          <div id="diagBox" class="diag-box"></div>
+          <div class="chart-wrap" id="trendChartWrap" aria-label="Cycle performance trend chart"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Variant Leaderboard (Winners &amp; Losers)</h2>
+            <p class="card-sub">Top performer is preserved &amp; forked; bottom performer is retired when you run an iteration cycle.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Hook ID</th>
+                <th>Angle</th>
+                <th>Hook Opener</th>
+                <th>Sim CTR</th>
+                <th>Sim Hold</th>
+                <th>Sim CPA</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Iteration Cycle History</h2>
+            <p class="card-sub">Tracks every closed-loop cycle fed back into Stage 2.</p>
+          </div>
+          <span class="pill pill-mono" id="cycleHistoryCount">0 cycles completed</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Cycle</th>
+                <th>CTR</th>
+                <th>CPA</th>
+                <th>Hold Rate</th>
+                <th>Fatigue</th>
+                <th>Diagnosis</th>
+                <th>Winner</th>
+                <th>Mutations</th>
+              </tr>
+            </thead>
+            <tbody id="cycleHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button type="button" class="btn btn-secondary" data-go-stage="4">&larr; Back to HITL Gate</button>
+        <div class="footer-right">
+          <button type="button" class="btn btn-secondary" data-go-stage="2">Inspect Hooks in Stage 2</button>
+          <button type="button" class="btn btn-primary" id="btnRunIterationFoot">Run Next Cycle</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>AdFlow HITL &middot; MIT License &middot; Pure client-side HTML/CSS/JS &middot; Zero paid APIs &middot; Works offline</span>
+    <span id="footerSavedAt">Session local</span>
+  </footer>
+
+  <!-- Custom non-blocking modal for reset / risky approval confirmations -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card">
+      <h3 id="confirmModalTitle">Confirm action</h3>
+      <p id="confirmModalBody"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="confirmModalCancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmModalOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
